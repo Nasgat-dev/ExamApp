@@ -1,0 +1,65 @@
+services:
+
+  frontend:
+      build:
+        context: ./admin-desk
+        dockerfile: Dockerfile
+        args:
+          - SESSION_SECRET=${SESSION_SECRET}
+          - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+      container_name: frontend-app
+      ports:
+        - "3000:3000"
+      environment:
+        - SESSION_SECRET=${SESSION_SECRET}
+        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL} 
+      depends_on:
+        - backend
+
+  backend:
+    image: microservice_admindesk:latest
+    container_name: backend-user
+    ports:
+      - "8080:8080"
+    environment:
+      - DATASOURCE_URL=${DATASOURCE_URL}
+      - DATASOURCE_USER=${DATASOURCE_USER}
+      - DATASOURCE_PASSWORD=${DATASOURCE_PASSWORD}
+      - FRONTEND_URL=${FRONTEND_URL}
+    depends_on:
+      - postgres
+
+  backendMsg:
+    image: microservice_msg:latest
+    container_name: backend-msg
+    ports:
+      - "8081:8080"
+    environment:
+      - DATASOURCE_URL=${DATASOURCE_URL_MSG}
+      - DATASOURCE_USER=${DATASOURCE_USER_MSG}
+      - DATASOURCE_PASSWORD=${DATASOURCE_PASSWORD_MSG}
+      - FRONTEND_URL=${FRONTEND_URL}
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:15
+    container_name: postgres
+    restart: always
+    environment:
+      POSTGRES_DB: message_app
+      POSTGRES_USER: ${DATASOURCE_USER}
+      POSTGRES_PASSWORD: ${DATASOURCE_PASSWORD}
+    ports:
+      - "5432:5432"
+    
+  postgresMsg:
+    image: postgres:15
+    container_name: postgresMsg
+    restart: always
+    environment:
+      POSTGRES_DB: db_message
+      POSTGRES_USER: ${DATASOURCE_USER}
+      POSTGRES_PASSWORD: ${DATASOURCE_PASSWORD}
+    ports:
+      - "5433:5432"
